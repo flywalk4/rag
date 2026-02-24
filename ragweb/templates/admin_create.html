@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Create Bot — RAG Bot Constructor{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-md-7">
+    <h3 class="mb-4">Create New Bot</h3>
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label">Bot Name <span class="text-danger">*</span></label>
+            <input type="text" name="name" class="form-control" required placeholder="e.g., Support Bot">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">System Prompt</label>
+            <textarea name="system_prompt" class="form-control" rows="3"
+              placeholder="You are a helpful assistant.">You are a helpful assistant.</textarea>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">LLM Model</label>
+              <select name="llm_model" class="form-select">
+                {% for m in models %}
+                  <option value="{{ m }}" {% if m == 'llama3.2' %}selected{% endif %}>{{ m }}</option>
+                {% else %}
+                  <option value="llama3.2">llama3.2</option>
+                {% endfor %}
+              </select>
+              <div class="form-text">Generation model (e.g., llama3.2)</div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Embed Model</label>
+              <select name="embed_model" class="form-select">
+                {% for m in models %}
+                  <option value="{{ m }}" {% if m == 'nomic-embed-text' %}selected{% endif %}>{{ m }}</option>
+                {% else %}
+                  <option value="nomic-embed-text">nomic-embed-text</option>
+                {% endfor %}
+              </select>
+              <div class="form-text">Embedding model (e.g., nomic-embed-text)</div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Chunk Size: <strong id="cs-val">512</strong></label>
+              <input type="range" name="chunk_size" class="form-range"
+                     min="128" max="2048" step="64" value="512"
+                     oninput="document.getElementById('cs-val').textContent=this.value">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Top K results: <strong id="topk-val">5</strong></label>
+              <input type="range" name="top_k" class="form-range"
+                     min="1" max="20" step="1" value="5"
+                     oninput="document.getElementById('topk-val').textContent=this.value">
+            </div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Create Bot</button>
+            <a href="/" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

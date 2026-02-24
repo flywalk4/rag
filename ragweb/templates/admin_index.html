@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Bots — RAG Bot Constructor{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Your Bots</h3>
+  <a href="/admin/create" class="btn btn-primary">+ New Bot</a>
+</div>
+
+{% if bots %}
+<div class="card shadow-sm">
+  <table class="table table-hover mb-0">
+    <thead class="table-dark">
+      <tr>
+        <th>Name</th>
+        <th>LLM Model</th>
+        <th>Embed Model</th>
+        <th>TopK</th>
+        <th>Chunk Size</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for bot in bots %}
+      <tr>
+        <td>{{ bot.name }}</td>
+        <td><code>{{ bot.llmModel }}</code></td>
+        <td><code>{{ bot.embedModel }}</code></td>
+        <td>{{ bot.topK }}</td>
+        <td>{{ bot.chunkSize }}</td>
+        <td>
+          <a href="/admin/bot/{{ bot.id }}?key={{ bot.botApiKey }}"
+             class="btn btn-sm btn-outline-primary">Manage</a>
+          <a href="/chat/{{ bot.id }}"
+             class="btn btn-sm btn-outline-success" target="_blank">Chat</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="text-center text-muted py-5">
+  <p>No bots yet. <a href="/admin/create">Create one</a>.</p>
+</div>
+{% endif %}
+{% endblock %}

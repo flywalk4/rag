@@ -1,0 +1,19 @@
+# .NET
+RagApi/bin/
+RagApi/obj/
+
+# Python
+ragweb/__pycache__/
+ragweb/*.pyc
+ragweb/.venv/
+ragweb/venv/
+
+# Env secrets
+.env
+
+# Claude local settings
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db

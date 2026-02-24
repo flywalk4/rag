@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: ragconstructor-postgres
+    environment:
+      POSTGRES_DB: ragconstructor
+      POSTGRES_USER: raguser
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ragpassword}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U raguser -d ragconstructor"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ragapi:
+    build:
+      context: ./RagApi
+      dockerfile: Dockerfile
+    container_name: ragconstructor-api
+    ports:
+      - "5001:8080"
+    environment:
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=ragconstructor;Username=raguser;Password=${POSTGRES_PASSWORD:-ragpassword}
+      - OllamaBaseUrl=http://host.docker.internal:11434
+      - AdminApiKey=${ADMIN_API_KEY:-changeme}
+      - ASPNETCORE_ENVIRONMENT=Development
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  ragweb:
+    build:
+      context: ./ragweb
+      dockerfile: Dockerfile
+    container_name: ragconstructor-web
+    ports:
+      - "5000:5000"
+    environment:
+      - RAG_API_URL=http://ragapi:8080
+      - ADMIN_API_KEY=${ADMIN_API_KEY:-changeme}
+      - SECRET_KEY=${SECRET_KEY:-dev-secret-key}
+    depends_on:
+      - ragapi
+
+volumes:
+  pgdata:
